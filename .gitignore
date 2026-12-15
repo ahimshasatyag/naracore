@@ -1,0 +1,8 @@
+node_modules/
+frontend/dist/
+backend/naracore-server.exe
+backend/naracore-server
+.env
+frontend/.env
+backend/.env
+.DS_Store
