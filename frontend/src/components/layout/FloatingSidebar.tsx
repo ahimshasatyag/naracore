@@ -649,13 +649,6 @@ export const FloatingSidebar: React.FC<FloatingSidebarProps> = ({
                                         active ? 'text-accent-foreground' : 'text-muted-foreground'
                                       )}
                                     />
-                                    {/* Badge-to-dot degradation in collapsed state */}
-                                    {collapsed && hasMultiple && (
-                                      <span
-                                        aria-hidden="true"
-                                        className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-brand-navy dark:bg-brand-ice ring-2 ring-card"
-                                      />
-                                    )}
                                   </span>
 
                                   <AnimatePresence initial={false}>
