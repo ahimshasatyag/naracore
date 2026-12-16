@@ -59,7 +59,7 @@ func NewApp(cfg config.Config) *fiber.App {
 		AllowCredentials: true,
 	}))
 
-	// Root service info
+	// Root & favicon
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{
 			"status":          "ok",
@@ -67,6 +67,10 @@ func NewApp(cfg config.Config) *fiber.App {
 			"health":          "/api/health",
 			"supabase_linked": cfg.HasSupabase(),
 		})
+	})
+
+	app.Get("/favicon.ico", func(c *fiber.Ctx) error {
+		return c.SendStatus(http.StatusNoContent)
 	})
 
 	// Public health & auth metadata
@@ -91,8 +95,11 @@ func NewApp(cfg config.Config) *fiber.App {
 		})
 	})
 
-	// Auth middleware for REST API
+	// Auth middleware for REST API (allow OPTIONS & public endpoints)
 	requireAuth := func(c *fiber.Ctx) error {
+		if c.Method() == http.MethodOptions || c.Path() == "/api/health" || c.Path() == "/api/auth/personas" {
+			return c.Next()
+		}
 		token := auth.ExtractBearer(c.Get("Authorization"), c.Query("token"))
 		user, err := auth.ValidateToken(token, cfg)
 		if err != nil {

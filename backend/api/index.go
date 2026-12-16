@@ -23,24 +23,33 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		fiberHandle = adaptor.FiberApp(app)
 	})
 
-	// Restore original request path rewritten by Vercel ("/(.*)" -> "/api/index.go?__path=/$1")
 	q := r.URL.Query()
-	if origPath := q.Get("__path"); origPath != "" {
+	origPath := q.Get("__path")
+	if origPath != "" {
 		q.Del("__path")
+	}
+
+	// Normalize path from Vercel rewrite
+	if origPath != "" && origPath != "/:path*" && origPath != "/$1" {
+		for strings.HasPrefix(origPath, "//") {
+			origPath = origPath[1:]
+		}
 		if !strings.HasPrefix(origPath, "/") {
 			origPath = "/" + origPath
 		}
 		r.URL.Path = origPath
 		r.URL.RawPath = ""
 		r.URL.RawQuery = q.Encode()
-		if r.URL.RawQuery != "" {
-			r.RequestURI = r.URL.Path + "?" + r.URL.RawQuery
-		} else {
-			r.RequestURI = r.URL.Path
-		}
-	} else if r.URL.Path == "/api/index.go" {
+	} else if r.URL.Path == "/api/index.go" || r.URL.Path == "/api/index" {
 		r.URL.Path = "/"
-		r.RequestURI = "/"
+		r.URL.RawPath = ""
+		r.URL.RawQuery = q.Encode()
+	}
+
+	if r.URL.RawQuery != "" {
+		r.RequestURI = r.URL.Path + "?" + r.URL.RawQuery
+	} else {
+		r.RequestURI = r.URL.Path
 	}
 
 	fiberHandle(w, r)
