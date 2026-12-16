@@ -28,11 +28,11 @@ export const ManagementKPIView: React.FC = () => {
 
   const pieData = d
     ? [
-        { name: 'Kas & Bank', value: Math.max(0, d.cash_balance) },
-        { name: 'Piutang AR', value: Math.max(0, d.ar_balance) },
-        { name: 'Persediaan', value: Math.max(0, d.inventory_value) },
-        { name: 'Pendapatan', value: Math.max(0, d.monthly_revenue) },
-      ]
+      { name: 'Kas & Bank', value: Math.max(0, d.cash_balance) },
+      { name: 'Piutang AR', value: Math.max(0, d.ar_balance) },
+      { name: 'Persediaan', value: Math.max(0, d.inventory_value) },
+      { name: 'Pendapatan', value: Math.max(0, d.monthly_revenue) },
+    ]
     : [];
 
   const gauges = centers.map((c) => ({
@@ -90,7 +90,7 @@ export const BusinessIntelligenceView: React.FC = () => {
   return (
     <FioriWorkbench
       title="Business Intelligence & Ledger Analytics"
-      subtitle="Analisis volume transaksi jurnal per modul sumber dan distribusi saldo Chart of Accounts dari data live Supabase."
+      subtitle="Analisis volume transaksi jurnal per modul sumber dan distribusi saldo Chart of Accounts."
       tcode="BI01"
       activeRoute="/businessintelligence"
       loading={fi.loading}

@@ -100,9 +100,104 @@ func main() {
 		})
 	})
 
-	// 101: Executive Dashboard & Approvals
+	// 101: Executive Dashboard, Approvals & Management KPI (Supabase-backed)
 	api.Get("/dashboard", func(c *fiber.Ctx) error {
 		return c.JSON(erpStore.GetDashboardSummary())
+	})
+
+	api.Get("/kpi", func(c *fiber.Ctx) error {
+		ws, err := erpStore.GetKPIWorkspace()
+		if err != nil {
+			return c.Status(http.StatusBadGateway).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.JSON(ws)
+	})
+
+	api.Post("/kpi/groups", func(c *fiber.Ctx) error {
+		var body store.KpiGroup
+		if err := c.BodyParser(&body); err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "payload grup KPI tidak valid"})
+		}
+		created, err := erpStore.CreateKPIGroup(body)
+		if err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.Status(http.StatusCreated).JSON(created)
+	})
+
+	api.Post("/kpi/definitions", func(c *fiber.Ctx) error {
+		var body store.KpiDefinition
+		if err := c.BodyParser(&body); err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "payload definisi KPI tidak valid"})
+		}
+		created, err := erpStore.CreateKPIDefinition(body)
+		if err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.Status(http.StatusCreated).JSON(created)
+	})
+
+	api.Patch("/kpi/definitions/:id", func(c *fiber.Ctx) error {
+		var body map[string]any
+		if err := c.BodyParser(&body); err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "payload perubahan KPI tidak valid"})
+		}
+		updated, err := erpStore.UpdateKPIDefinition(c.Params("id"), body)
+		if err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.JSON(updated)
+	})
+
+	api.Post("/kpi/definitions/:id/duplicate", func(c *fiber.Ctx) error {
+		copyItem, err := erpStore.DuplicateKPIDefinition(c.Params("id"))
+		if err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.Status(http.StatusCreated).JSON(copyItem)
+	})
+
+	api.Post("/kpi/definitions/:id/transport", func(c *fiber.Ctx) error {
+		updated, err := erpStore.TransportKPIDefinition(c.Params("id"))
+		if err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.JSON(updated)
+	})
+
+	api.Delete("/kpi/definitions/:id", func(c *fiber.Ctx) error {
+		if err := erpStore.DeleteKPIDefinition(c.Params("id")); err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.SendStatus(http.StatusNoContent)
+	})
+
+	// 101: Business Intelligence External Scheduled Reports (Supabase-backed)
+	api.Get("/bi/reports", func(c *fiber.Ctx) error {
+		rows, err := erpStore.GetBIScheduledReports()
+		if err != nil {
+			return c.Status(http.StatusBadGateway).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.JSON(fiber.Map{"reports": rows})
+	})
+
+	api.Post("/bi/reports", func(c *fiber.Ctx) error {
+		var body store.BIScheduledReport
+		if err := c.BodyParser(&body); err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "payload laporan BI tidak valid"})
+		}
+		created, err := erpStore.CreateBIScheduledReport(body)
+		if err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.Status(http.StatusCreated).JSON(created)
+	})
+
+	api.Delete("/bi/reports/:id", func(c *fiber.Ctx) error {
+		if err := erpStore.DeleteBIScheduledReport(c.Params("id")); err != nil {
+			return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.SendStatus(http.StatusNoContent)
 	})
 
 	api.Post("/approvals/:id/decide", func(c *fiber.Ctx) error {

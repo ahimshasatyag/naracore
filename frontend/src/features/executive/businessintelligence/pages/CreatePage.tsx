@@ -1,19 +1,26 @@
 ﻿import React from 'react';
-import { FioriCreatePageTemplate } from '@/components/fiori/floorplans/FioriCrudTemplates';
+import { useSearchParams } from 'react-router-dom';
+import { useErpQuery } from '@/hooks/use-erp-query';
+import type { Project } from '@/types/erp';
+import { ScheduleReportForm } from './ScheduleReportForm';
+import { ExternalDocumentForm } from './ExternalDocumentForm';
 
-export const CreatePage: React.FC = () => (
-  <FioriCreatePageTemplate
-    title="Buat Business Intelligence Baru"
-    subtitle="Formulir pembuatan dokumen Business Intelligence (BI01) terhubung konteks perusahaan aktif."
-    backRoute="/businessintelligence"
-    tcode="BI01"
-    fields={[
-      { name: 'ref', label: 'Referensi Dokumen', defaultValue: 'BI01-2026-001', mono: true },
-      { name: 'desc', label: 'Deskripsi / Catatan', defaultValue: 'Transaksi Business Intelligence' },
-      { name: 'date', label: 'Tanggal Posting', defaultValue: '2026-12-15', type: 'date', mono: true },
-      { name: 'amount', label: 'Estimasi Nilai (IDR)', defaultValue: '10000000', type: 'number', mono: true },
-    ]}
-  />
-);
+export const CreatePage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const isExternal = searchParams.get('mode')?.toLowerCase() === 'external';
+
+  const psQuery = useErpQuery<{ projects: Project[] }>('/api/ps', 'Gagal memuat daftar proyek');
+  const projects = psQuery.data?.projects || [];
+
+  const handleCreated = () => {
+    psQuery.invalidate(['/api/bi/reports']);
+  };
+
+  if (isExternal) {
+    return <ExternalDocumentForm projects={projects} onCreated={handleCreated} />;
+  }
+
+  return <ScheduleReportForm projects={projects} onCreated={handleCreated} />;
+};
 
 export default CreatePage;
