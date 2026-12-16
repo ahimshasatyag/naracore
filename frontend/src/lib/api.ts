@@ -1,8 +1,11 @@
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) || '';
+const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) || '').replace(/\/$/, '');
 
 export function getWsBaseUrl(): string {
   const envWs = (import.meta.env.VITE_WS_BASE as string | undefined) || '';
   if (envWs) return envWs.replace(/\/$/, '');
+  if (API_BASE) {
+    return API_BASE.replace(/^http:\/\//, 'ws://').replace(/^https:\/\//, 'wss://');
+  }
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${protocol}//${window.location.host}`;
 }
@@ -34,10 +37,17 @@ export async function apiRequest<T>(
   }
 
   if (!res.ok) {
+    const isRemoteHost =
+      typeof window !== 'undefined' &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1';
+
     const errMsg =
       data && typeof data === 'object' && 'error' in data
         ? String((data as { error: unknown }).error)
-        : `HTTP ${res.status}: gagal memuat data`;
+        : res.status === 404 && !API_BASE && isRemoteHost
+          ? 'HTTP 404: Backend Golang belum terhubung. Atur Environment Variable VITE_API_BASE di Vercel ke URL server backend Anda lalu redeploy.'
+          : `HTTP ${res.status}: gagal memuat data`;
     throw new Error(errMsg);
   }
 

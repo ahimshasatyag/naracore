@@ -35,7 +35,7 @@ func main() {
 		Format: "[${time}] ${status} ${latency} ${method} ${path}\n",
 	}))
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     cfg.CORSOrigin + ",http://127.0.0.1:5173,http://localhost:5173,http://localhost:4173",
+		AllowOrigins:     cfg.CORSOrigin + ",https://naracore.vercel.app,http://127.0.0.1:5173,http://localhost:5173,http://localhost:4173",
 		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
 		AllowMethods:     "GET, POST, PUT, PATCH, DELETE, OPTIONS",
 		AllowCredentials: true,
