@@ -38,7 +38,7 @@ const WorkspaceRoutes: React.FC = () => {
         <div className="w-full space-y-3">
           <h1 className="text-lg font-semibold m-0">Naracore ERP</h1>
           <ErrorState
-            message={`${error}. Pastikan server backend Golang Fiber berjalan pada http://localhost:8080.`}
+            message={error}
             onRetry={() => window.location.reload()}
           />
         </div>
