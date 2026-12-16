@@ -29,8 +29,8 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		q.Del("__path")
 	}
 
-	// Normalize path from Vercel rewrite
-	if origPath != "" && origPath != "/:path*" && origPath != "/$1" {
+	// Normalize path from Vercel route ("/(.*)" -> "/api/index.go?__path=/$1")
+	if origPath != "" && origPath != "/:path*" && origPath != "/$1" && origPath != "/api/index.go" && origPath != "/api/index" {
 		for strings.HasPrefix(origPath, "//") {
 			origPath = origPath[1:]
 		}
