@@ -32,8 +32,28 @@ func NewApp(cfg config.Config) *fiber.App {
 	app.Use(logger.New(logger.Config{
 		Format: "[${time}] ${status} ${latency} ${method} ${path}\n",
 	}))
+	allowedOrigins := map[string]bool{
+		"https://naracore.vercel.app": true,
+		"http://127.0.0.1:5173":       true,
+		"http://localhost:5173":       true,
+		"http://localhost:4173":       true,
+	}
+	for _, o := range strings.Split(cfg.CORSOrigin, ",") {
+		if trimmed := strings.TrimSpace(o); trimmed != "" {
+			allowedOrigins[trimmed] = true
+		}
+	}
+
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     cfg.CORSOrigin + ",https://naracore.vercel.app,http://127.0.0.1:5173,http://localhost:5173,http://localhost:4173",
+		AllowOriginsFunc: func(origin string) bool {
+			if allowedOrigins[origin] {
+				return true
+			}
+			if strings.HasPrefix(origin, "https://") && strings.HasSuffix(origin, ".vercel.app") {
+				return true
+			}
+			return strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:")
+		},
 		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
 		AllowMethods:     "GET, POST, PUT, PATCH, DELETE, OPTIONS",
 		AllowCredentials: true,
