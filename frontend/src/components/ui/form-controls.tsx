@@ -46,4 +46,19 @@ const Label = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLL
 );
 Label.displayName = 'Label';
 
-export { Input, Select, Label };
+const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
+  ({ className, ...props }, ref) => (
+    <textarea
+      ref={ref}
+      data-slot="textarea"
+      className={cn(
+        'w-full min-h-[96px] px-2.5 py-2 rounded-md border border-input bg-card text-sm text-foreground placeholder:text-muted-foreground disabled:opacity-70 resize-y',
+        className
+      )}
+      {...props}
+    />
+  )
+);
+Textarea.displayName = 'Textarea';
+
+export { Input, Select, Textarea, Label };

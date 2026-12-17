@@ -78,74 +78,80 @@ export const FioriMasterDetailFloorplan: React.FC<Props> = ({
   };
 
   return (
-    <div className="space-y-4">
-      {loading && <LoadingSkeleton rows={4} />}
-      {!loading && error && <ErrorState message={error} onRetry={onRetry} />}
+    <Card className="rounded-2xl overflow-hidden">
+      <div className="p-5 sm:p-6 pb-4">
+        <TableToolbar
+          title={title}
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          searchQuery={query}
+          onSearchChange={setQuery}
+          filterOpen={filterOpen}
+          onToggleFilter={() => setFilterOpen((v) => !v)}
+          onExport={handleExport}
+          exportDisabled={filtered.length === 0}
+        />
+      </div>
 
-      {!loading && !error && (
-        <div className="space-y-3.5">
-          <TableToolbar
-            title={title}
-            pageSize={pageSize}
-            onPageSizeChange={setPageSize}
-            searchQuery={query}
-            onSearchChange={setQuery}
-            filterOpen={filterOpen}
-            onToggleFilter={() => setFilterOpen((v) => !v)}
-            onExport={handleExport}
-            exportDisabled={filtered.length === 0}
-          />
-
-          <Card className="rounded-2xl overflow-hidden">
-            {filtered.length === 0 ? (
-              <div className="p-5">
-                <EmptyState title="Tidak ada objek ditemukan" description="Ubah kata kunci pencarian Anda." />
-              </div>
-            ) : (
-              <Table pageSize={pageSize}>
-                <TableHeader>
-                  <tr>
-                    <TableHead>ID / Kode</TableHead>
-                    <TableHead>Nama Objek</TableHead>
-                    <TableHead>Keterangan</TableHead>
-                    <TableHead className="text-right">Nilai / Ringkasan</TableHead>
-                    <TableHead>Status</TableHead>
-                  </tr>
-                </TableHeader>
-                <TableBody>
-                  {filtered.map((item) => (
-                    <TableRow
-                      key={item.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => openDetail(item)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          openDetail(item);
-                        }
-                      }}
-                      className="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
-                    >
-                      <TableCell className="font-mono-num font-semibold text-primary whitespace-nowrap">
-                        {item.code}
-                      </TableCell>
-                      <TableCell className="font-medium text-foreground">{item.title}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{item.subtitle}</TableCell>
-                      <TableCell className="font-mono-num text-right whitespace-nowrap">
-                        {item.highlightValue || '-'}
-                      </TableCell>
-                      <TableCell>
-                        {item.status ? <StatusBadge status={item.status} /> : '-'}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </Card>
+      {loading && (
+        <div className="px-5 sm:px-6 pb-6">
+          <LoadingSkeleton rows={4} />
         </div>
       )}
-    </div>
+      {!loading && error && (
+        <div className="px-5 sm:px-6 pb-6">
+          <ErrorState message={error} onRetry={onRetry} />
+        </div>
+      )}
+
+      {!loading && !error && (
+        filtered.length === 0 ? (
+          <div className="px-5 sm:px-6 pb-6">
+            <EmptyState title="Tidak ada objek ditemukan" description="Ubah kata kunci pencarian Anda." />
+          </div>
+        ) : (
+          <Table pageSize={pageSize}>
+            <TableHeader>
+              <tr>
+                <TableHead>ID / Kode</TableHead>
+                <TableHead>Nama Objek</TableHead>
+                <TableHead>Keterangan</TableHead>
+                <TableHead className="text-right">Nilai / Ringkasan</TableHead>
+                <TableHead>Status</TableHead>
+              </tr>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((item) => (
+                <TableRow
+                  key={item.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openDetail(item)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openDetail(item);
+                    }
+                  }}
+                  className="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <TableCell className="font-mono-num font-semibold text-primary whitespace-nowrap">
+                    {item.code}
+                  </TableCell>
+                  <TableCell className="font-medium text-foreground">{item.title}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{item.subtitle}</TableCell>
+                  <TableCell className="font-mono-num text-right whitespace-nowrap">
+                    {item.highlightValue || '-'}
+                  </TableCell>
+                  <TableCell>
+                    {item.status ? <StatusBadge status={item.status} /> : '-'}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )
+      )}
+    </Card>
   );
 };
